@@ -45,7 +45,14 @@ export default function PublicidadNavbarForm({
       />
 
       <div>
-        <label className="mb-2 block text-sm text-text">Imagen del panel</label>
+        <label className="mb-2 block text-sm text-text">
+          Imagen del panel
+        </label>
+        {/* El panel del menú se pinta con <img>: el video de portada va en
+            Banners, no aquí. */}
+        <p className="mb-2 text-xs text-text-muted">
+          Solo imagen (JPG, PNG o WEBP). El video de portada se sube en Banners.
+        </p>
         {imagePreview && (
           <img
             src={imagePreview}

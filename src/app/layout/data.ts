@@ -11,6 +11,7 @@ import {
   Ticket,
   LayoutGrid,
   Megaphone,
+  Image,
 } from 'lucide-react'
 
 export interface NavItem {
@@ -33,11 +34,12 @@ export const NAV_ITEMS: Array<NavItem> = [
   { label: 'Landing Sections', to: '/secciones-landing', icon: LayoutGrid },
   // Imagen destacada del mega menú del navbar (panel "Destacado").
   { label: 'Publicidad navbar', to: '/publicidad-navbar', icon: Megaphone },
+  // Portada del home: la imagen o el VIDEO que se ve al entrar.
+  { label: 'Banners', to: '/banners', icon: Image },
   // Ocultas para LIVI (se conservan las rutas y el código):
   // { label: 'Inventario', to: '/stock', icon: Warehouse },
   // { label: 'Combos', to: '/combos', icon: Gift },
   // { label: 'Ventas Manuales', to: '/ventas-manuales', icon: Receipt },
-  // { label: 'Banners', to: '/banners', icon: Image },
   // { label: 'Finanzas', to: '/finanzas', icon: Wallet },
 ]
 
