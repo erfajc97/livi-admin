@@ -6,12 +6,16 @@ export type BannerType =
   | 'catalog_perfumes'
   | 'catalog_bajo_pedido'
 
+export type BannerMediaType = 'image' | 'video'
+
 export interface Banner {
   id: string | number
   title: string
   subtitle: string | null
   imageUrl: string | null
   imageKey: string | null
+  /** Qué hay en `imageUrl`. Los banners antiguos no lo traen. */
+  mediaType?: BannerMediaType
   /** Arte vertical para teléfono. Si es null el front usa `imageUrl`. */
   mobileImageUrl: string | null
   mobileImageKey: string | null

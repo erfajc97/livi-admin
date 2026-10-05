@@ -10,10 +10,11 @@ interface FormModalProps {
   isSubmitting: boolean
   formData: BannerFormData
   imagePreview: string | null
+  imagePreviewIsVideo?: boolean
   mobileImagePreview: string | null
   onInputChange: (field: keyof BannerFormData, value: string | boolean) => void
-  onImageChange: (file: File | null) => void
-  onMobileImageChange: (file: File | null) => void
+  onImageChange: (file: File | null) => void | boolean
+  onMobileImageChange: (file: File | null) => void | boolean
   onSubmit: () => void
 }
 
@@ -24,6 +25,7 @@ export default function FormModal({
   isSubmitting,
   formData,
   imagePreview,
+  imagePreviewIsVideo,
   mobileImagePreview,
   onInputChange,
   onImageChange,
@@ -74,6 +76,7 @@ export default function FormModal({
         key={isThereId ? 'edit' : 'create'}
         formData={formData}
         imagePreview={imagePreview}
+        imagePreviewIsVideo={imagePreviewIsVideo}
         mobileImagePreview={mobileImagePreview}
         onInputChange={onInputChange}
         onImageChange={onImageChange}

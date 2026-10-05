@@ -4,6 +4,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { Banner } from '../types'
 import { useToggleBannerVisibilityMutation } from '../mutations/useBannerMutations'
+import { isVideoUrl } from '@/app/helpers/bannerMedia'
 
 interface BannerCardProps {
   banner: Banner
@@ -17,6 +18,8 @@ export default function BannerCard({
   onDelete,
 }: BannerCardProps) {
   const toggleVisibility = useToggleBannerVisibilityMutation()
+  const isVideo =
+    banner.mediaType === 'video' || isVideoUrl(banner.imageUrl)
 
   const {
     attributes,
@@ -53,14 +56,25 @@ export default function BannerCard({
 
         {/* Image thumbnail */}
         <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-bg-alt sm:h-24 sm:w-32">
-          {banner.imageUrl ? (
+          {!banner.imageUrl ? (
+            <Image size={32} className="text-text-muted" />
+          ) : isVideo ? (
+            // Un <img> no renderiza un mp4: se usa el primer fotograma.
+            <video
+              src={banner.imageUrl}
+              muted
+              playsInline
+              preload="metadata"
+              poster={banner.mobileImageUrl ?? undefined}
+              className="h-full w-full bg-black object-cover"
+              aria-label={banner.title}
+            />
+          ) : (
             <img
               src={banner.imageUrl}
               alt={banner.title}
               className="h-full w-full object-cover"
             />
-          ) : (
-            <Image size={32} className="text-text-muted" />
           )}
         </div>
       </div>

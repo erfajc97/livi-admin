@@ -1,21 +1,24 @@
 import { Input } from '@heroui/react'
 import type { BannerFormData } from '../types'
 import BannerImageField from './BannerImageField'
+import { BANNER_MEDIA_ACCEPT } from '@/app/helpers/bannerMedia'
 
 const inputClasses = { label: '!text-text' }
 
 interface BannerFormProps {
   formData: BannerFormData
   imagePreview: string | null
+  imagePreviewIsVideo?: boolean
   mobileImagePreview: string | null
   onInputChange: (field: keyof BannerFormData, value: string | boolean) => void
-  onImageChange: (file: File | null) => void
-  onMobileImageChange: (file: File | null) => void
+  onImageChange: (file: File | null) => void | boolean
+  onMobileImageChange: (file: File | null) => void | boolean
 }
 
 export default function BannerForm({
   formData,
   imagePreview,
+  imagePreviewIsVideo = false,
   mobileImagePreview,
   onInputChange,
   onImageChange,
@@ -44,15 +47,17 @@ export default function BannerForm({
 
       <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
         <BannerImageField
-          label="Imagen escritorio"
-          hint="Arte horizontal, para pantallas grandes."
+          label="Imagen o video (escritorio)"
+          hint="Arte horizontal. Imagen JPG/PNG/WEBP hasta 5 MB, o video MP4/WEBM/MOV hasta 100 MB. El video se reproduce en silencio y en bucle."
           preview={imagePreview}
+          previewIsVideo={imagePreviewIsVideo}
           previewAlt="Preview escritorio"
+          accept={BANNER_MEDIA_ACCEPT}
           onChange={onImageChange}
         />
         <BannerImageField
           label="Imagen móvil (opcional)"
-          hint="Arte vertical para teléfono. Si lo dejas vacío se usa el de escritorio."
+          hint="Arte vertical para teléfono, solo imagen (hasta 5 MB). Si lo dejas vacío se usa el de escritorio; si arriba subiste un video, esta imagen se usa como portada mientras carga."
           preview={mobileImagePreview}
           previewAlt="Preview móvil"
           onChange={onMobileImageChange}

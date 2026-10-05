@@ -11,6 +11,12 @@ import {
   useCreateBannerMutation,
   useUpdateBannerMutation,
 } from '../mutations/useBannerMutations'
+import {
+  ALLOWED_VIDEO_TYPES,
+  MAX_VIDEO_SIZE,
+  formatFileSize,
+  isVideoUrl,
+} from '@/app/helpers/bannerMedia'
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024
@@ -43,6 +49,9 @@ export function useBannerFormHook({
   )
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
+  // El campo principal admite imagen o video: hay que recordar cuál es para
+  // previsualizarlo con <img> o con <video>.
+  const [imagePreviewIsVideo, setImagePreviewIsVideo] = useState(false)
   // Arte vertical opcional: si no se sube, el front reutiliza el de escritorio.
   const [mobileImageFile, setMobileImageFile] = useState<File | null>(null)
   const [mobileImagePreview, setMobileImagePreview] = useState<string | null>(
@@ -62,7 +71,7 @@ export function useBannerFormHook({
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
-  /** Valida tipo y peso. Devuelve false si el archivo no sirve. */
+  /** Valida tipo y peso de una imagen. Devuelve false si el archivo no sirve. */
   const isValidImage = (file: File) => {
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
       addToast({
@@ -78,33 +87,44 @@ export function useBannerFormHook({
     return true
   }
 
+  /**
+   * El campo principal acepta imagen o video (portada de la home). El video
+   * no se recomprime en el navegador, así que el tope es el de Cloudinary.
+   */
+  const isValidMedia = (file: File) => {
+    if (ALLOWED_VIDEO_TYPES.includes(file.type) || file.type.startsWith('video/')) {
+      if (!ALLOWED_VIDEO_TYPES.includes(file.type)) {
+        addToast({
+          title: 'Formato de video no permitido. Usa MP4, WEBM o MOV.',
+          color: 'danger',
+        })
+        return false
+      }
+      if (file.size > MAX_VIDEO_SIZE) {
+        addToast({
+          title: `El video pesa ${formatFileSize(file.size)} y el máximo es 100 MB.`,
+          color: 'danger',
+        })
+        return false
+      }
+      return true
+    }
+    return isValidImage(file)
+  }
+
   const onMobileImageChange = (file: File | null) => {
-    if (file && !isValidImage(file)) return
+    if (file && !isValidImage(file)) return false
 
     setMobileImagePreview((prev) => {
       if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev)
       return file ? URL.createObjectURL(file) : null
     })
     setMobileImageFile(file)
+    return true
   }
 
   const onImageChange = (file: File | null) => {
-    if (file) {
-      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-        addToast({
-          title: 'Formato no permitido. Usa JPG, PNG o WEBP.',
-          color: 'danger',
-        })
-        return
-      }
-      if (file.size > MAX_IMAGE_SIZE) {
-        addToast({
-          title: 'La imagen no debe superar los 5 MB.',
-          color: 'danger',
-        })
-        return
-      }
-    }
+    if (file && !isValidMedia(file)) return false
 
     setImagePreview((prev) => {
       if (prev && prev.startsWith('blob:')) {
@@ -113,6 +133,8 @@ export function useBannerFormHook({
       return file ? URL.createObjectURL(file) : null
     })
     setImageFile(file)
+    setImagePreviewIsVideo(Boolean(file?.type.startsWith('video/')))
+    return true
   }
 
   const handleToEditForm = (banner: Banner) => {
@@ -128,6 +150,10 @@ export function useBannerFormHook({
     })
     setImagePreview(banner.imageUrl)
     setImageFile(null)
+    // Los banners creados antes de `mediaType` no lo traen: se deduce de la URL.
+    setImagePreviewIsVideo(
+      banner.mediaType === 'video' || isVideoUrl(banner.imageUrl),
+    )
     setMobileImagePreview(banner.mobileImageUrl ?? null)
     setMobileImageFile(null)
   }
@@ -136,6 +162,7 @@ export function useBannerFormHook({
     setFormData(buildEmptyForm(type))
     setImageFile(null)
     setImagePreview(null)
+    setImagePreviewIsVideo(false)
     setMobileImageFile(null)
     setMobileImagePreview(null)
   }
@@ -180,6 +207,7 @@ export function useBannerFormHook({
   return {
     formData,
     imagePreview,
+    imagePreviewIsVideo,
     mobileImagePreview,
     isThereId,
     isSubmitting,

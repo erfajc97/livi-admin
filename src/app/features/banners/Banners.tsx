@@ -117,6 +117,7 @@ export function Banners() {
         isSubmitting={formHook.isSubmitting}
         formData={formHook.formData}
         imagePreview={formHook.imagePreview}
+        imagePreviewIsVideo={formHook.imagePreviewIsVideo}
         mobileImagePreview={formHook.mobileImagePreview}
         onInputChange={formHook.onInputChange}
         onImageChange={formHook.onImageChange}
