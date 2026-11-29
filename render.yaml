@@ -11,7 +11,7 @@ services:
   - type: web
     name: livi-admin
     runtime: static
-    buildCommand: npm install && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     staticPublishPath: dist
     autoDeploy: true
     envVars:
