@@ -43,3 +43,6 @@ Thumbs.db
 
 # ── Misc ──────────────────────────────────────
 todos.json
+
+# Variables de producción que se suben a Render
+.env.render
