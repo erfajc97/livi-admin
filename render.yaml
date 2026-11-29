@@ -18,7 +18,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: VITE_API_BASE_URL
-        sync: false # https://livi-api.onrender.com/api (TODO dominio propio)
+        value: https://api.livibags.com/api
     # SPA fallback para el router de React
     routes:
       - type: rewrite
