@@ -148,6 +148,7 @@ export const productsService = {
     sku?: string
     colorHex?: string
     size?: string
+    stock?: number
   }): Promise<{ id: number }> => {
     const { data } = await axiosInstance.post<CoreApiResponse<{ id: number }>>(
       '/product-variations',
@@ -165,6 +166,7 @@ export const productsService = {
       sku?: string
       colorHex?: string
       size?: string
+      stock?: number
     },
   ): Promise<void> => {
     await axiosInstance.patch(`/product-variations/${id}`, payload)

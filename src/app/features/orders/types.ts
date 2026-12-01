@@ -33,6 +33,9 @@ export interface Order {
   deliveryCost: number
   payphoneSurcharge: number
   couponDiscount: number
+  /** Pedido de regalo: sin precios y con tarjeta escrita a mano. */
+  isGift?: boolean
+  giftMessage?: string | null
   total: number
   customerName?: string
   customerEmail?: string

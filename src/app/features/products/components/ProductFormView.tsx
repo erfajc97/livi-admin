@@ -156,6 +156,8 @@ export default function ProductFormView({
             colorHex: v.colorHex?.trim() || undefined,
             // '' limpia la talla guardada; undefined la dejaría intacta.
             size: v.size?.trim() ?? '',
+            // Vacío = sin stock propio (usa el del producto).
+            stock: v.stock?.trim() ? Number(v.stock) : undefined,
           })
         } catch {
           /* ignore */
@@ -170,6 +172,7 @@ export default function ProductFormView({
             sku,
             colorHex: v.colorHex?.trim() || undefined,
             size: v.size?.trim() || undefined,
+            stock: v.stock?.trim() ? Number(v.stock) : undefined,
           })
           // Update the local variation with the new id for image uploads
           formHook.variations[i] = { ...v, id: created.id }

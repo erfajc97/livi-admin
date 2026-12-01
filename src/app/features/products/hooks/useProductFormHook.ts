@@ -114,6 +114,7 @@ export function useProductFormHook({ productId }: UseProductFormHookParams) {
         sku: v.sku ?? '',
         colorHex: v.colorHex ?? '',
         size: v.size ?? '',
+        stock: v.stock != null ? String(v.stock) : '',
         existingImages: v.images,
       })),
     )

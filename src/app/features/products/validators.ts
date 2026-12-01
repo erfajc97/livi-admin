@@ -60,6 +60,11 @@ export function validateProductForm(
     if (!v.name.trim()) errors.push(`Variante ${pos}: falta el color.`)
     if (catalogSizes.length > 0 && !(v.size ?? '').trim())
       errors.push(`Variante ${pos}: falta la talla.`)
+    if ((v.stock ?? '').trim() !== '') {
+      const vStock = Number(v.stock)
+      if (Number.isNaN(vStock) || vStock < 0 || !Number.isInteger(vStock))
+        errors.push(`Variante ${pos}: el stock debe ser un entero de 0 o más.`)
+    }
 
     const vPrice = num(v.price)
     if (Number.isNaN(vPrice)) errors.push(`Variante ${pos}: falta el precio.`)

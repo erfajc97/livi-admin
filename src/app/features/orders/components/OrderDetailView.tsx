@@ -342,6 +342,23 @@ export default function OrderDetailView({
             )}
           </div>
 
+          {order.isGift && (
+            <div className="rounded-xl border-2 border-accent bg-accent/5 p-4">
+              <h3 className="text-xs font-semibold text-accent uppercase mb-2">
+                🎁 Pedido de regalo
+              </h3>
+              <p className="text-xs text-text-muted">
+                Enviar sin precios, en empaque de regalo y con tarjeta escrita
+                a mano.
+              </p>
+              {order.giftMessage && (
+                <p className="mt-2 text-sm italic text-text">
+                  “{order.giftMessage}”
+                </p>
+              )}
+            </div>
+          )}
+
           {order.notes && (
             <div className="rounded-xl border border-border bg-surface p-4">
               <h3 className="text-xs font-medium text-text-muted uppercase mb-2">

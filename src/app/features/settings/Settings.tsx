@@ -14,6 +14,9 @@ import { useUpdateSettingMutation } from './mutations/useSettingsMutations'
 const DELIVERY_KEY = 'delivery_days_offset'
 const CUTOFF_KEY = 'dispatch_cutoff_hour'
 const CUTOFF_DEFAULT = '15'
+const FREE_SHIPPING_KEY = 'free_shipping_threshold'
+const LOW_STOCK_KEY = 'low_stock_threshold'
+const LOW_STOCK_DEFAULT = '3'
 const ANNOUNCEMENT_KEY = 'announcement_bar'
 const ANNOUNCEMENT_DEFAULT = 'Envíos a todo el Ecuador · Servientrega 24–72h'
 const ANNOUNCEMENT_DESCRIPTION = 'Textos de la barra superior (JSON array)'
@@ -40,6 +43,8 @@ const parseAnnouncements = (raw: string): string[] => {
 export const Settings = () => {
   const [offset, setOffset] = useState('0')
   const [cutoff, setCutoff] = useState(CUTOFF_DEFAULT)
+  const [freeShipping, setFreeShipping] = useState('0')
+  const [lowStock, setLowStock] = useState(LOW_STOCK_DEFAULT)
   const [announcements, setAnnouncements] = useState<string[]>([
     ANNOUNCEMENT_DEFAULT,
   ])
@@ -61,6 +66,10 @@ export const Settings = () => {
       if (cutoffSetting) {
         setCutoff(cutoffSetting.value)
       }
+      const freeShippingSetting = settings.find((s) => s.key === FREE_SHIPPING_KEY)
+      if (freeShippingSetting) setFreeShipping(freeShippingSetting.value)
+      const lowStockSetting = settings.find((s) => s.key === LOW_STOCK_KEY)
+      if (lowStockSetting) setLowStock(lowStockSetting.value)
       const announcementSetting = settings.find(
         (s) => s.key === ANNOUNCEMENT_KEY,
       )
@@ -83,11 +92,23 @@ export const Settings = () => {
       value: String(hour),
       description: 'Hora de corte de despacho (America/Guayaquil). Hasta esa hora sale hoy.',
     })
+    await updateMutation.mutateAsync({
+      key: FREE_SHIPPING_KEY,
+      value: String(Math.max(0, Number(freeShipping) || 0)),
+      description: 'Monto desde el cual el envío es gratis (0 = desactivado)',
+    })
+    await updateMutation.mutateAsync({
+      key: LOW_STOCK_KEY,
+      value: String(Math.max(0, Math.floor(Number(lowStock) || Number(LOW_STOCK_DEFAULT)))),
+      description: 'Unidades a partir de las cuales la tienda avisa "Quedan solo N"',
+    })
   }
 
   const handleRestore = () => {
     setOffset('0')
     setCutoff(CUTOFF_DEFAULT)
+    setFreeShipping('0')
+    setLowStock(LOW_STOCK_DEFAULT)
     updateMutation.mutate({
       key: DELIVERY_KEY,
       value: '0',
@@ -158,6 +179,30 @@ export const Settings = () => {
           onValueChange={setCutoff}
           isDisabled={isLoading}
           description="Pedidos confirmados antes de esta hora salen hoy. Después, desde el día siguiente. Por defecto 15 (3:00 p.m.)."
+          className="max-w-xs mb-5"
+        />
+
+        <Input
+          type="number"
+          label="Envío gratis desde (USD)"
+          placeholder="0"
+          min={0}
+          value={freeShipping}
+          onValueChange={setFreeShipping}
+          isDisabled={isLoading}
+          description="Si el subtotal (menos cupón) llega a este monto, el envío es gratis en carrito, checkout y orden. 0 = desactivado."
+          className="max-w-xs mb-5"
+        />
+
+        <Input
+          type="number"
+          label="Aviso de stock bajo (unidades)"
+          placeholder={LOW_STOCK_DEFAULT}
+          min={0}
+          value={lowStock}
+          onValueChange={setLowStock}
+          isDisabled={isLoading}
+          description="Con esta cantidad o menos, la tienda muestra «¡Quedan solo N unidades en {color}!». Por defecto 3."
           className="max-w-xs mb-5"
         />
 

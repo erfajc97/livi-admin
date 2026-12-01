@@ -224,6 +224,17 @@ function VariationCard({
           isRequired
         />
         <Input
+          label="Stock de este color/talla"
+          placeholder="Vacío = stock del producto"
+          size="sm"
+          type="number"
+          min={0}
+          value={variation.stock ?? ''}
+          onValueChange={(val) => onUpdate(index, 'stock', val)}
+          classNames={inputClasses}
+          description="Unidades disponibles. La tienda muestra «Quedan N» y bloquea la compra al agotarse."
+        />
+        <Input
           label="SKU (opcional)"
           placeholder={autoSku || 'SKU'}
           size="sm"

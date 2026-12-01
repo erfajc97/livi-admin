@@ -55,6 +55,8 @@ export interface ProductVariation {
   price?: number
   cost?: number
   availableQuantity?: number
+  /** Stock propio del color/talla; null = usa el stock del producto. */
+  stock?: number | null
   sku?: string
   name?: string
   colorHex?: string
@@ -178,6 +180,8 @@ export interface VariationRow {
   colorHex?: string
   /** Talla de la variante (combo color × talla); vacío = sin talla */
   size?: string
+  /** Unidades de este color/talla; vacío = usa el stock del producto */
+  stock?: string
   imageFiles?: File[]
   existingImages?: ProductImage[]
 }
