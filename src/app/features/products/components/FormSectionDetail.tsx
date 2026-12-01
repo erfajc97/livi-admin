@@ -26,7 +26,7 @@ export default function FormSectionDetail({
   updateField,
 }: FormSectionDetailProps) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
+    <div className="rounded-xl border border-border bg-surface p-4 sm:p-5">
       <h3 className="mb-1 text-lg font-semibold text-text">
         Detalle de la ficha
       </h3>

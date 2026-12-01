@@ -63,8 +63,8 @@ export default function FormSectionInstagram({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="rounded-xl border border-border bg-surface p-4 sm:p-5">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-lg font-semibold text-text">
             Instagram de la ficha
@@ -119,7 +119,7 @@ export default function FormSectionInstagram({
                   </span>
                 )}
                 {post.image && (
-                  <span className="absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
+                  <span className="absolute inset-0 flex items-center justify-center opacity-0 pointer-coarse:opacity-100 transition group-hover:opacity-100">
                     <ImagePlus size={16} className="text-white drop-shadow" />
                   </span>
                 )}

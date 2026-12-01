@@ -50,8 +50,8 @@ export default function FormSectionVariations({
     .filter(Boolean)
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="rounded-xl border border-border bg-surface p-4 sm:p-5">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="text-lg font-semibold text-text">
           Variantes (color × talla)
         </h3>
@@ -162,7 +162,7 @@ function VariationCard({
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-3">
         <Input
           label="Color (ej. Negro, Espresso)"
           placeholder="Negro"
@@ -278,7 +278,7 @@ function VariationCard({
                   size="sm"
                   color="danger"
                   variant="solid"
-                  className="absolute -right-1 -top-1 h-5 w-5 min-w-0 opacity-0 transition group-hover:opacity-100"
+                  className="absolute -right-1 -top-1 h-5 w-5 min-w-0 opacity-0 pointer-coarse:opacity-100 transition group-hover:opacity-100"
                   onPress={() => onRemoveExistingImage(index, Number(img.id))}
                 >
                   <X size={10} />
@@ -297,7 +297,7 @@ function VariationCard({
                   size="sm"
                   color="danger"
                   variant="solid"
-                  className="absolute -right-1 -top-1 h-5 w-5 min-w-0 opacity-0 transition group-hover:opacity-100"
+                  className="absolute -right-1 -top-1 h-5 w-5 min-w-0 opacity-0 pointer-coarse:opacity-100 transition group-hover:opacity-100"
                   onPress={() => onRemoveNewImage(index, imgIdx)}
                 >
                   <X size={10} />

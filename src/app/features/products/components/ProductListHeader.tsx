@@ -32,16 +32,26 @@ export default function ProductListHeader({
   }
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      {/* Móvil: "Nuevo producto" arriba, ancho completo (acción principal);
+          luego búsqueda y las dos acciones de Excel en una fila. */}
+      <Button
+        color="primary"
+        startContent={<Plus size={18} />}
+        onPress={onCreate}
+        className="order-1 h-11 w-full font-medium lg:order-3 lg:h-10 lg:w-auto"
+      >
+        Nuevo producto
+      </Button>
       <Input
         placeholder="Buscar producto..."
         value={search}
         onValueChange={onSearchChange}
         startContent={<Search size={16} className="text-text-muted" />}
         classNames={{ inputWrapper: 'bg-surface border-border' }}
-        className="max-w-xs"
+        className="order-2 w-full lg:order-1 lg:max-w-xs"
       />
-      <div className="flex gap-2 self-start sm:self-auto">
+      <div className="order-3 grid grid-cols-2 gap-2 lg:order-2 lg:ml-auto lg:flex">
         <Button
           variant="flat"
           startContent={<Download size={16} />}
@@ -50,7 +60,8 @@ export default function ProductListHeader({
           className="h-10"
           title="Descarga un Excel con TODOS los productos (activos e inactivos) y todos sus campos"
         >
-          Exportar Excel
+          Exportar
+          <span className="hidden sm:inline">Excel</span>
         </Button>
         <Button
           variant="flat"
@@ -58,15 +69,8 @@ export default function ProductListHeader({
           onPress={onOpen}
           className="h-10"
         >
-          Importar Excel
-        </Button>
-        <Button
-          color="primary"
-          startContent={<Plus size={16} />}
-          onPress={onCreate}
-          className="h-10"
-        >
-          Nuevo Producto
+          Importar
+          <span className="hidden sm:inline">Excel</span>
         </Button>
       </div>
 

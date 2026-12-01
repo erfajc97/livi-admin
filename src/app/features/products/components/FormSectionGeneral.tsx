@@ -14,7 +14,7 @@ export default function FormSectionGeneral({
   updateField,
 }: FormSectionGeneralProps) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
+    <div className="rounded-xl border border-border bg-surface p-4 sm:p-5">
       <h3 className="mb-4 text-lg font-semibold text-text">
         Información General
       </h3>

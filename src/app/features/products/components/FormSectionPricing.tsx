@@ -19,7 +19,7 @@ export default function FormSectionPricing({
     formData.price.trim() !== '' && !(Number(formData.price) > 0)
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
+    <div className="rounded-xl border border-border bg-surface p-4 sm:p-5">
       <h3 className="mb-4 text-lg font-semibold text-text">
         Precio y Descuentos
       </h3>

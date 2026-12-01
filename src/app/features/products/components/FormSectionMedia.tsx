@@ -39,7 +39,7 @@ export default function FormSectionMedia({
   const hasImages = existingImages.length > 0 || imagePreviews.length > 0
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
+    <div className="rounded-xl border border-border bg-surface p-4 sm:p-5">
       <h3 className="mb-1 text-lg font-semibold text-text">
         Imágenes del producto
       </h3>
@@ -50,7 +50,7 @@ export default function FormSectionMedia({
 
       {/* Existing images */}
       {existingImages.length > 0 && (
-        <div className="mb-4 grid grid-cols-4 gap-3">
+        <div className="mb-4 grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 sm:grid-cols-4">
           {existingImages.map((img, i) => (
             <div key={img.id} className="group/img relative">
               <img
@@ -73,13 +73,13 @@ export default function FormSectionMedia({
                 size="sm"
                 color="danger"
                 variant="solid"
-                className="absolute right-1 top-1 opacity-0 transition group-hover/img:opacity-100"
+                className="absolute right-1 top-1 opacity-0 pointer-coarse:opacity-100 transition group-hover/img:opacity-100"
                 onPress={() => onRemoveExisting(img.id)}
               >
                 <X size={12} />
               </Button>
 
-              <div className="absolute inset-x-1 bottom-1 flex justify-between opacity-0 transition group-hover/img:opacity-100">
+              <div className="absolute inset-x-1 bottom-1 flex justify-between opacity-0 pointer-coarse:opacity-100 transition group-hover/img:opacity-100">
                 <Button
                   isIconOnly
                   size="sm"
@@ -108,7 +108,7 @@ export default function FormSectionMedia({
 
       {/* New image previews */}
       {imagePreviews.length > 0 && (
-        <div className="mb-4 grid grid-cols-4 gap-3">
+        <div className="mb-4 grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 sm:grid-cols-4">
           {imagePreviews.map((preview, i) => (
             <div key={i} className="group relative">
               <img
@@ -121,7 +121,7 @@ export default function FormSectionMedia({
                 size="sm"
                 color="danger"
                 variant="solid"
-                className="absolute right-1 top-1 opacity-0 transition group-hover:opacity-100"
+                className="absolute right-1 top-1 opacity-0 pointer-coarse:opacity-100 transition group-hover:opacity-100"
                 onPress={() => onRemoveNew(i)}
               >
                 <X size={12} />

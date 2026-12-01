@@ -57,8 +57,8 @@ export default function FormSectionPairsWith({
     updateField('pairsWith', formData.pairsWith.filter((p) => p !== id))
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="rounded-xl border border-border bg-surface p-4 sm:p-5">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-lg font-semibold text-text">Combina con</h3>
           <p className="mt-1 text-xs text-text-muted">

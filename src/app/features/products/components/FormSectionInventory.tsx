@@ -22,7 +22,7 @@ export default function FormSectionInventory({
     (!Number.isInteger(Number(rawStock)) || Number(rawStock) < 0)
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
+    <div className="rounded-xl border border-border bg-surface p-4 sm:p-5">
       <h3 className="mb-4 text-lg font-semibold text-text">Inventario</h3>
 
       <div className="flex flex-col gap-4">
