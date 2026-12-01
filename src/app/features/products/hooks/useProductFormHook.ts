@@ -76,6 +76,7 @@ export function useProductFormHook({ productId }: UseProductFormHookParams) {
           return []
         }
       })(),
+      label: fullProduct.label ?? '',
       sizes: (() => {
         try {
           const parsed = JSON.parse(fullProduct.sizes ?? '[]')
@@ -270,6 +271,7 @@ export function useProductFormHook({ productId }: UseProductFormHookParams) {
       pairsWith: formData.pairsWith.length
         ? JSON.stringify(formData.pairsWith)
         : undefined,
+      label: formData.label.trim(),
       // Sin dedupe, "X, x" pintaba dos botones de talla idénticos en la ficha.
       sizes: formData.sizes.trim()
         ? JSON.stringify(

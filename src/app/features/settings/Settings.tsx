@@ -15,6 +15,7 @@ const DELIVERY_KEY = 'delivery_days_offset'
 const CUTOFF_KEY = 'dispatch_cutoff_hour'
 const CUTOFF_DEFAULT = '15'
 const FREE_SHIPPING_KEY = 'free_shipping_threshold'
+const WELCOME_KEY = 'welcome_coupon_percent'
 const LOW_STOCK_KEY = 'low_stock_threshold'
 const LOW_STOCK_DEFAULT = '3'
 const ANNOUNCEMENT_KEY = 'announcement_bar'
@@ -45,6 +46,7 @@ export const Settings = () => {
   const [cutoff, setCutoff] = useState(CUTOFF_DEFAULT)
   const [freeShipping, setFreeShipping] = useState('0')
   const [lowStock, setLowStock] = useState(LOW_STOCK_DEFAULT)
+  const [welcomePercent, setWelcomePercent] = useState('0')
   const [announcements, setAnnouncements] = useState<string[]>([
     ANNOUNCEMENT_DEFAULT,
   ])
@@ -68,6 +70,8 @@ export const Settings = () => {
       }
       const freeShippingSetting = settings.find((s) => s.key === FREE_SHIPPING_KEY)
       if (freeShippingSetting) setFreeShipping(freeShippingSetting.value)
+      const welcomeSetting = settings.find((s) => s.key === WELCOME_KEY)
+      if (welcomeSetting) setWelcomePercent(welcomeSetting.value)
       const lowStockSetting = settings.find((s) => s.key === LOW_STOCK_KEY)
       if (lowStockSetting) setLowStock(lowStockSetting.value)
       const announcementSetting = settings.find(
@@ -98,6 +102,11 @@ export const Settings = () => {
       description: 'Monto desde el cual el envío es gratis (0 = desactivado)',
     })
     await updateMutation.mutateAsync({
+      key: WELCOME_KEY,
+      value: String(Math.min(100, Math.max(0, Math.floor(Number(welcomePercent) || 0)))),
+      description: 'Cupón de bienvenida al suscribirse, en % (0 = desactivado)',
+    })
+    await updateMutation.mutateAsync({
       key: LOW_STOCK_KEY,
       value: String(Math.max(0, Math.floor(Number(lowStock) || Number(LOW_STOCK_DEFAULT)))),
       description: 'Unidades a partir de las cuales la tienda avisa "Quedan solo N"',
@@ -109,6 +118,7 @@ export const Settings = () => {
     setCutoff(CUTOFF_DEFAULT)
     setFreeShipping('0')
     setLowStock(LOW_STOCK_DEFAULT)
+    setWelcomePercent('0')
     updateMutation.mutate({
       key: DELIVERY_KEY,
       value: '0',
@@ -203,6 +213,19 @@ export const Settings = () => {
           onValueChange={setLowStock}
           isDisabled={isLoading}
           description="Con esta cantidad o menos, la tienda muestra «¡Quedan solo N unidades en {color}!». Por defecto 3."
+          className="max-w-xs mb-5"
+        />
+
+        <Input
+          type="number"
+          label="Cupón de bienvenida (%)"
+          placeholder="0"
+          min={0}
+          max={100}
+          value={welcomePercent}
+          onValueChange={setWelcomePercent}
+          isDisabled={isLoading}
+          description="Al suscribirse al newsletter se envía por correo un cupón de un solo uso con este porcentaje (vence en 30 días). 0 = desactivado."
           className="max-w-xs mb-5"
         />
 

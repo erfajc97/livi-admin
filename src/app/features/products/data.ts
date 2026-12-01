@@ -24,5 +24,6 @@ export const INITIAL_FORM_DATA = {
   commonUses: '',
   pairsWith: [] as number[],
   sizes: '',
+  label: '',
   instagramPosts: [] as { url: string; image: string }[],
 }

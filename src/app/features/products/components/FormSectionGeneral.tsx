@@ -31,6 +31,19 @@ export default function FormSectionGeneral({
           }}
           isRequired
         />
+        <Input
+          label="Etiqueta de la tarjeta (opcional)"
+          placeholder='Ej: Navidad, Nuevo'
+          description="Aparece arriba a la izquierda de la tarjeta en la tienda. Déjala vacía si no aplica."
+          maxLength={40}
+          value={formData.label}
+          onValueChange={(v) => updateField('label', v)}
+          classNames={{
+            label: '!text-text',
+            input: '!text-text',
+            inputWrapper: 'bg-background border-border',
+          }}
+        />
         <Textarea
           label="Descripción"
           placeholder="Descripción detallada del producto..."

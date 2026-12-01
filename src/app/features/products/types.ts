@@ -86,6 +86,8 @@ export interface Product {
   commonUses?: string
   pairsWith?: string
   sizes?: string
+  /** Etiqueta de la tarjeta ("Navidad", "Nuevo") */
+  label?: string | null
   instagramPosts?: string
   categoryId: number
   marcaId: number
@@ -115,6 +117,7 @@ export interface CreateProductPayload {
   commonUses?: string
   pairsWith?: string
   sizes?: string
+  label?: string
   instagramPosts?: string
 }
 
@@ -167,6 +170,8 @@ export interface ProductFormData {
   pairsWith: number[]
   /** Tallas disponibles (una por línea o separadas por coma) */
   sizes: string
+  /** Etiqueta de la tarjeta; vacío = sin etiqueta */
+  label: string
   /** Posts de Instagram de la ficha */
   instagramPosts: InstagramPostInput[]
 }
