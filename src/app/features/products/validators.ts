@@ -40,10 +40,26 @@ export function validateProductForm(
     }
   }
 
+  // ── Tallas ⇒ variantes con color y talla ──
+  // Si el producto define tallas, la tienda necesita variantes color × talla
+  // para saber qué se está comprando; solo tallas sueltas dejaba la ficha
+  // pidiendo un "color" que no existía.
+  const catalogSizes = formData.sizes
+    .split(/[\n,]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+  if (catalogSizes.length > 0 && variations.length === 0) {
+    errors.push(
+      'Definiste tallas: agrega al menos una variante con su color y su talla (o deja vacío el catálogo de tallas).',
+    )
+  }
+
   // ── Variantes (color, tamaño…) ──
   variations.forEach((v, i) => {
     const pos = i + 1
-    if (!v.name.trim()) errors.push(`Variante ${pos}: falta el nombre.`)
+    if (!v.name.trim()) errors.push(`Variante ${pos}: falta el color.`)
+    if (catalogSizes.length > 0 && !(v.size ?? '').trim())
+      errors.push(`Variante ${pos}: falta la talla.`)
 
     const vPrice = num(v.price)
     if (Number.isNaN(vPrice)) errors.push(`Variante ${pos}: falta el precio.`)
