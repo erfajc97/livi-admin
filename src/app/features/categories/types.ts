@@ -9,6 +9,8 @@ export interface Category {
   mobileImageUrl: string | null
   mobileImageKey: string | null
   isActive: boolean
+  /** Categoría "estrella": solo estas salen como filtro en la tienda. */
+  isFeatured?: boolean
   createdAt: string
   updatedAt: string
   marcas?: Marca[]
@@ -32,18 +34,21 @@ export interface CategoryFormData {
   name: string
   description: string
   isActive: boolean
+  isFeatured: boolean
 }
 
 export interface CreateCategoryPayload {
   name: string
   description?: string
   isActive?: boolean
+  isFeatured?: boolean
 }
 
 export interface UpdateCategoryPayload {
   name?: string
   description?: string
   isActive?: boolean
+  isFeatured?: boolean
 }
 
 export interface MarcaFormData {

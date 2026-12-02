@@ -3,6 +3,8 @@ import { API_ENDPOINTS } from '@/app/api/endpoints'
 import type {
   OrderResponse,
   ManualSaleClient,
+  ManualSaleAddress,
+  NewAddressInput,
   ManualSalePayload,
 } from '../types'
 
@@ -19,6 +21,23 @@ export const manualSalesService = {
     const { data } = await axiosInstance.get<
       CoreApiResponse<ManualSaleClient[]>
     >(API_ENDPOINTS.USERS)
+    return data.data
+  },
+
+  getUserAddresses: async (userId: number): Promise<ManualSaleAddress[]> => {
+    const { data } = await axiosInstance.get<
+      CoreApiResponse<ManualSaleAddress[]>
+    >(`${API_ENDPOINTS.USERS}/${userId}/saved-addresses`)
+    return data.data
+  },
+
+  createUserAddress: async (
+    userId: number,
+    payload: NewAddressInput,
+  ): Promise<ManualSaleAddress> => {
+    const { data } = await axiosInstance.post<
+      CoreApiResponse<ManualSaleAddress>
+    >(`${API_ENDPOINTS.USERS}/${userId}/saved-addresses`, payload)
     return data.data
   },
 

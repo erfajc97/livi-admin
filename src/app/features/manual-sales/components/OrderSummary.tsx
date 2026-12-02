@@ -4,6 +4,7 @@ interface OrderSummaryProps {
   subtotal: number
   discountAmount: number
   deliveryCost?: number
+  cardSurcharge?: number
   total: number
   itemCount?: number
   isSubmitting: boolean
@@ -14,6 +15,7 @@ export default function OrderSummary({
   subtotal,
   discountAmount,
   deliveryCost = 0,
+  cardSurcharge = 0,
   total,
   itemCount = 0,
   isSubmitting,
@@ -51,6 +53,15 @@ export default function OrderSummary({
             {deliveryCost === 0 ? 'Gratis' : `$${deliveryCost.toFixed(2)}`}
           </span>
         </div>
+
+        {cardSurcharge > 0 && (
+          <div className="flex justify-between text-sm">
+            <span className="text-text-muted">Recargo tarjeta (6%)</span>
+            <span className="text-text font-medium">
+              ${cardSurcharge.toFixed(2)}
+            </span>
+          </div>
+        )}
 
         <div className="border-t border-border pt-2 mt-1">
           <div className="flex justify-between items-baseline">

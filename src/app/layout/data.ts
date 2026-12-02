@@ -10,7 +10,7 @@ import {
   FileText,
   Ticket,
   LayoutGrid,
-  Megaphone,
+  Receipt,
   Image,
 } from 'lucide-react'
 
@@ -33,13 +33,14 @@ export const NAV_ITEMS: Array<NavItem> = [
   // Secciones del home (Más vendidos, etc.): se pintan en la web desde aquí.
   { label: 'Landing Sections', to: '/secciones-landing', icon: LayoutGrid },
   // Imagen destacada del mega menú del navbar (panel "Destacado").
-  { label: 'Publicidad navbar', to: '/publicidad-navbar', icon: Megaphone },
+  // Sin uso en el nuevo diseño (se conserva la ruta y el código):
+  // { label: 'Publicidad navbar', to: '/publicidad-navbar', icon: Megaphone },
   // Portada del home: la imagen o el VIDEO que se ve al entrar.
   { label: 'Banners', to: '/banners', icon: Image },
   // Ocultas para LIVI (se conservan las rutas y el código):
   // { label: 'Inventario', to: '/stock', icon: Warehouse },
   // { label: 'Combos', to: '/combos', icon: Gift },
-  // { label: 'Ventas Manuales', to: '/ventas-manuales', icon: Receipt },
+  { label: 'Ventas Manuales', to: '/ventas-manuales', icon: Receipt },
   // { label: 'Finanzas', to: '/finanzas', icon: Wallet },
 ]
 

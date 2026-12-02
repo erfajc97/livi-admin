@@ -6,6 +6,8 @@ interface DiscountSectionProps {
   discountValue: string
   onTypeChange: (type: DiscountType) => void
   onValueChange: (value: string) => void
+  couponCode?: string
+  onCouponChange?: (value: string) => void
 }
 
 export default function DiscountSection({
@@ -13,6 +15,8 @@ export default function DiscountSection({
   discountValue,
   onTypeChange,
   onValueChange,
+  couponCode,
+  onCouponChange,
 }: DiscountSectionProps) {
   return (
     <div className="flex flex-col gap-3">
@@ -48,6 +52,17 @@ export default function DiscountSection({
         classNames={{ input: '!text-text' }}
         size="sm"
       />
+      {onCouponChange && (
+        <Input
+          placeholder="Código de cupón (opcional)"
+          description="Si se usa, reemplaza el descuento manual y respeta cupones exclusivos."
+          value={couponCode ?? ''}
+          onValueChange={(v) => onCouponChange(v.toUpperCase())}
+          classNames={{ input: '!text-text' }}
+          size="sm"
+          autoComplete="off"
+        />
+      )}
     </div>
   )
 }

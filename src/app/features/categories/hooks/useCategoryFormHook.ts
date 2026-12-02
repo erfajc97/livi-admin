@@ -14,6 +14,7 @@ const emptyForm: CategoryFormData = {
   name: '',
   description: '',
   isActive: true,
+  isFeatured: false,
 }
 
 interface UseCategoryFormHookParams {
@@ -66,6 +67,7 @@ export function useCategoryFormHook({
       name: category.name,
       description: category.description ?? '',
       isActive: category.isActive,
+      isFeatured: category.isFeatured ?? false,
     })
     setImagePreview(category.imageUrl)
     setImageFile(null)
@@ -87,6 +89,7 @@ export function useCategoryFormHook({
         name: formData.name,
         description: formData.description || undefined,
         isActive: formData.isActive,
+        isFeatured: formData.isFeatured,
       }
       updateMutation.mutate(
         {
@@ -102,6 +105,7 @@ export function useCategoryFormHook({
         name: formData.name,
         description: formData.description || undefined,
         isActive: formData.isActive,
+        isFeatured: formData.isFeatured,
       }
       createMutation.mutate(
         {

@@ -1,13 +1,17 @@
+import { comboOrderLines } from '../comboLines'
 import { useState, useCallback, useEffect, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { manualSalesService } from '../services/manualSalesService'
 import { useProductsQuery } from '@/app/tanstack-queries/productsQuery'
-import { getDeliveryCost } from '../data'
+import { settingsService } from '@/app/features/settings/services/settingsService'
+import { CARD_SURCHARGE_PCT, FREE_SHIPPING_KEY, getDeliveryCost } from '../data'
 import type {
   ManualSaleClient,
   ManualSaleCustomerForm,
   ManualSaleItem,
   ManualSalePayload,
+  ManualSaleRecipientForm,
+  ManualSaleAddress,
   ClientMode,
   DeliveryMethod,
   DiscountType,
@@ -25,6 +29,17 @@ const EMPTY_CUSTOMER: ManualSaleCustomerForm = {
   address: '',
 }
 
+const EMPTY_RECIPIENT: ManualSaleRecipientForm = {
+  firstName: '',
+  lastName: '',
+  phone: '',
+  cedula: '',
+  province: '',
+  city: '',
+  address: '',
+  reference: '',
+}
+
 export function useManualSaleHook() {
   // El canal de redes vende sobre todo a gente que no está registrada, así que
   // el formulario de cliente nuevo es el modo por defecto.
@@ -35,10 +50,42 @@ export function useManualSaleHook() {
   const [items, setItems] = useState<ManualSaleItem[]>([])
   const [discountType, setDiscountType] = useState<DiscountType>('per_product')
   const [discountValue, setDiscountValue] = useState('0.00')
+  const [couponCode, setCouponCode] = useState('')
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('EFECTIVO')
   const [deliveryMethod, setDeliveryMethod] =
     useState<DeliveryMethod>('ENTREGA_PERSONAL')
   const [notes, setNotes] = useState('')
+  // Entrega personal / coordinada: monto editable + nota/lugar
+  const [shippingCost, setShippingCost] = useState('0.00')
+  const [deliveryNote, setDeliveryNote] = useState('')
+  const [addressId, setAddressId] = useState<number | null>(null)
+  // Quién recibe: por defecto el mismo cliente (todo funciona como siempre).
+  const [sameAsCustomer, setSameAsCustomer] = useState(true)
+  const [recipient, setRecipient] =
+    useState<ManualSaleRecipientForm>(EMPTY_RECIPIENT)
+  const [saveRecipientAddress, setSaveRecipientAddress] = useState(false)
+
+  const setRecipientField = useCallback(
+    (field: keyof ManualSaleRecipientForm, value: string) => {
+      setRecipient((prev) => ({ ...prev, [field]: value }))
+    },
+    [],
+  )
+
+  /** Precarga el bloque "quien recibe" con una dirección guardada del cliente. */
+  const fillRecipientFromAddress = useCallback((a: ManualSaleAddress) => {
+    const [firstName = '', ...rest] = (a.recipientName ?? '').split(' ')
+    setRecipient((prev) => ({
+      ...prev,
+      firstName: firstName || prev.firstName,
+      lastName: rest.join(' ') || prev.lastName,
+      phone: a.telefono || prev.phone,
+      province: a.provincia,
+      city: a.ciudad,
+      address: a.direccion,
+      reference: a.referencia ?? '',
+    }))
+  }, [])
 
   const setCustomerField = useCallback(
     (field: keyof ManualSaleCustomerForm, value: string) => {
@@ -51,6 +98,38 @@ export function useManualSaleHook() {
     queryKey: ['users'],
     queryFn: () => manualSalesService.searchUsers(),
   })
+
+  // Direcciones guardadas del cliente registrado
+  const { data: addresses = [] } = useQuery({
+    queryKey: ['client-addresses', client?.id],
+    queryFn: () => manualSalesService.getUserAddresses(client!.id),
+    enabled: clientMode === 'existing' && !!client,
+  })
+
+  // Preselecciona la predeterminada (el backend las ordena default primero)
+  useEffect(() => {
+    if (clientMode !== 'existing' || !client) {
+      setAddressId(null)
+      return
+    }
+    setAddressId((prev) =>
+      prev && addresses.some((a) => a.id === prev)
+        ? prev
+        : ((addresses.find((a) => a.isDefault) ?? addresses[0])?.id ?? null),
+    )
+  }, [clientMode, client, addresses])
+
+  // Envío gratis desde un monto (Ajustes). Solo para mostrar el total: el
+  // servidor lo aplica con el mismo ajuste al registrar la venta.
+  const { data: settings } = useQuery({
+    queryKey: ['settings'],
+    queryFn: settingsService.getAll,
+  })
+  const freeShippingThreshold = useMemo(() => {
+    const raw = settings?.find((st) => st.key === FREE_SHIPPING_KEY)?.value
+    const n = Number(raw)
+    return Number.isFinite(n) && n > 0 ? n : 0
+  }, [settings])
 
   // Búsqueda de productos contra el servidor. Antes se traían los primeros 100
   // y se filtraban en el navegador: con el catálogo actual (200+) los productos
@@ -120,14 +199,39 @@ export function useManualSaleHook() {
     return val // fixed or per_product
   }, [subtotal, discountType, discountValue])
 
-  const deliveryCost = useMemo(
-    () => getDeliveryCost(deliveryMethod),
-    [deliveryMethod],
+  const isPersonalDelivery = deliveryMethod === 'ENTREGA_PERSONAL'
+
+  const deliveryCost = useMemo(() => {
+    // Entrega coordinada: el monto lo digita el admin y no entra al envío gratis.
+    if (isPersonalDelivery) return Math.max(0, parseFloat(shippingCost) || 0)
+    const base = getDeliveryCost(deliveryMethod)
+    const afterDiscount = Math.max(0, subtotal - discountAmount)
+    return freeShippingThreshold > 0 && afterDiscount >= freeShippingThreshold
+      ? 0
+      : base
+  }, [
+    isPersonalDelivery,
+    shippingCost,
+    deliveryMethod,
+    subtotal,
+    discountAmount,
+    freeShippingThreshold,
+  ])
+
+  const cardSurcharge = useMemo(
+    () =>
+      paymentMethod === 'TARJETA'
+        ? Math.round(
+            (Math.max(0, subtotal - discountAmount) + deliveryCost) *
+              CARD_SURCHARGE_PCT,
+          ) / 100
+        : 0,
+    [paymentMethod, subtotal, discountAmount, deliveryCost],
   )
 
   const total = useMemo(
-    () => Math.max(0, subtotal - discountAmount) + deliveryCost,
-    [subtotal, discountAmount, deliveryCost],
+    () => Math.max(0, subtotal - discountAmount) + deliveryCost + cardSurcharge,
+    [subtotal, discountAmount, deliveryCost, cardSurcharge],
   )
 
   const orderNumber = useMemo(() => {
@@ -141,9 +245,16 @@ export function useManualSaleHook() {
     setItems([])
     setDiscountType('per_product')
     setDiscountValue('0.00')
+    setCouponCode('')
     setPaymentMethod('EFECTIVO')
     setDeliveryMethod('ENTREGA_PERSONAL')
     setNotes('')
+    setShippingCost('0.00')
+    setDeliveryNote('')
+    setAddressId(null)
+    setSameAsCustomer(true)
+    setRecipient(EMPTY_RECIPIENT)
+    setSaveRecipientAddress(false)
   }, [])
 
   const needsShipment = deliveryMethod.startsWith('SERVIENTREGA')
@@ -152,32 +263,60 @@ export function useManualSaleHook() {
    * Qué falta para poder registrar la venta. Con envío la dirección no es
    * opcional: sin ella no hay a dónde despachar ni qué poner en el correo.
    */
+  const recipientError = useMemo(() => {
+    if (sameAsCustomer) return null
+    if (!recipient.firstName.trim() || !recipient.lastName.trim()) {
+      return 'Falta el nombre y apellido de quien recibe'
+    }
+    if (!recipient.phone.trim()) return 'Falta el teléfono de quien recibe'
+    if (needsShipment) {
+      if (!recipient.province.trim()) return 'Falta la provincia de quien recibe'
+      if (!recipient.city.trim()) return 'Falta la ciudad de quien recibe'
+      if (!recipient.address.trim()) return 'Falta la dirección de quien recibe'
+      if (!recipient.reference.trim()) {
+        return 'Falta la referencia de la dirección de quien recibe'
+      }
+    }
+    return null
+  }, [sameAsCustomer, recipient, needsShipment])
+
   const customerError = useMemo(() => {
     if (clientMode === 'existing') {
-      return client ? null : 'Selecciona un cliente'
+      if (!client) return 'Selecciona un cliente'
+      // Con destinatario distinto la dirección es la suya, no la del cliente.
+      if (needsShipment && sameAsCustomer && !addressId) {
+        return 'Selecciona o agrega una dirección'
+      }
+      return recipientError
     }
     if (!customer.firstName.trim()) return 'Falta el nombre del cliente'
     if (!customer.email.trim()) return 'Falta el correo del cliente'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())) {
       return 'El correo del cliente no es válido'
     }
-    if (needsShipment && !customer.address.trim()) {
+    if (needsShipment && sameAsCustomer && !customer.address.trim()) {
       return 'Falta la dirección de envío'
     }
-    if (needsShipment && !customer.city.trim()) return 'Falta la ciudad'
-    return null
-  }, [clientMode, client, customer, needsShipment])
+    if (needsShipment && sameAsCustomer && !customer.city.trim()) {
+      return 'Falta la ciudad'
+    }
+    return recipientError
+  }, [
+    clientMode,
+    client,
+    customer,
+    needsShipment,
+    addressId,
+    sameAsCustomer,
+    recipientError,
+  ])
 
   const buildPayload = useCallback((): ManualSalePayload => {
     // Expand combos into individual order items; regular items pass through
-    const expandedItems = items.flatMap((i) => {
+    // (el precio del combo se reparte entre sus productos: priceOverride)
+    const expandedItems = items.flatMap((i): ManualSalePayload['items'] => {
       if (i.comboId && i.comboProducts && i.comboProducts.length > 0) {
-        return i.comboProducts.map((cp) => ({
-          ...(cp.productVariationId
-            ? { productVariationId: cp.productVariationId }
-            : { productId: cp.productId }),
-          quantity: cp.quantity * i.quantity,
-        }))
+        return comboOrderLines(i.price, i.quantity, i.comboProducts)
       }
       return [
         {
@@ -193,7 +332,10 @@ export function useManualSaleHook() {
 
     return {
       ...(clientMode === 'existing'
-        ? { userId: client!.id }
+        ? {
+            userId: client!.id,
+            addressId: sameAsCustomer ? (addressId ?? undefined) : undefined,
+          }
         : {
             customer: {
               firstName: customer.firstName.trim(),
@@ -209,7 +351,33 @@ export function useManualSaleHook() {
       items: expandedItems,
       paymentMethod,
       deliveryMethod,
-      discountAmount: discountAmount > 0 ? discountAmount : undefined,
+      ...(sameAsCustomer
+        ? {}
+        : {
+            recipient: {
+              firstName: recipient.firstName.trim(),
+              lastName: recipient.lastName.trim(),
+              phone: recipient.phone.trim(),
+              cedula: trimmed(recipient.cedula),
+              ...(needsShipment
+                ? {
+                    province: trimmed(recipient.province),
+                    city: trimmed(recipient.city),
+                    address: trimmed(recipient.address),
+                    reference: trimmed(recipient.reference),
+                    saveToCustomer:
+                      clientMode === 'existing' && saveRecipientAddress,
+                  }
+                : {}),
+            },
+          }),
+      ...(isPersonalDelivery
+        ? { shippingCost: deliveryCost, deliveryNote: trimmed(deliveryNote) }
+        : {}),
+      // Con cupón, el servidor calcula el descuento.
+      ...(couponCode.trim()
+        ? { couponCode: couponCode.trim().toUpperCase() }
+        : { discountAmount: discountAmount > 0 ? discountAmount : undefined }),
       notes: notes ? `[Venta manual] ${notes}` : '[Venta manual]',
     }
   }, [
@@ -219,8 +387,17 @@ export function useManualSaleHook() {
     items,
     paymentMethod,
     deliveryMethod,
+    isPersonalDelivery,
+    deliveryCost,
+    deliveryNote,
+    addressId,
     discountAmount,
+    couponCode,
     notes,
+    sameAsCustomer,
+    recipient,
+    needsShipment,
+    saveRecipientAddress,
   ])
 
   const canSubmit = !customerError && items.length > 0
@@ -233,10 +410,19 @@ export function useManualSaleHook() {
     items,
     discountType,
     discountValue,
+    couponCode,
     paymentMethod,
     deliveryMethod,
     needsShipment,
     notes,
+    shippingCost,
+    deliveryNote,
+    addresses,
+    addressId,
+    sameAsCustomer,
+    recipient,
+    saveRecipientAddress,
+    freeShippingThreshold,
     users,
     allProducts,
     productsLoading,
@@ -245,6 +431,7 @@ export function useManualSaleHook() {
     subtotal,
     discountAmount,
     deliveryCost,
+    cardSurcharge,
     total,
     orderNumber,
     canSubmit,
@@ -256,9 +443,17 @@ export function useManualSaleHook() {
     setProductSearch,
     setDiscountType,
     setDiscountValue,
+    setCouponCode,
     setPaymentMethod,
     setDeliveryMethod,
     setNotes,
+    setShippingCost,
+    setDeliveryNote,
+    setAddressId,
+    setSameAsCustomer,
+    setRecipientField,
+    fillRecipientFromAddress,
+    setSaveRecipientAddress,
     // Item handlers
     addItem,
     updateItemQuantity,

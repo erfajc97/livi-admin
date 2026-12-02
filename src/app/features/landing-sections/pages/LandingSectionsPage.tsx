@@ -37,10 +37,7 @@ export default function LandingSectionsPage() {
   // debajo de testimonios). Las secciones del carrito no tienen tope: si el
   // botón dependía del total, con 2 de home ya no se podía crear la del
   // carrito y la publicidad del carrito quedaba inaccesible.
-  const homeSections = Array.isArray(sections)
-    ? sections.filter((s) => s.placement !== 'cart')
-    : []
-  const homeFull = homeSections.length >= 2
+  const homeFull = false
 
   // Siempre leer la sección fresca de la query para que se actualice al agregar/quitar productos
   const productsSection = Array.isArray(sections)

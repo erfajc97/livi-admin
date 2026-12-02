@@ -4,6 +4,8 @@ import { Package, Gift } from 'lucide-react'
 import { useManualSaleHook } from './hooks/useManualSaleHook'
 import { useCreateManualOrderMutation } from './mutations/useManualSaleMutation'
 import ClientSelector from './components/ClientSelector'
+import ClientAddressSelector from './components/ClientAddressSelector'
+import RecipientSection from './components/RecipientSection'
 import ProductSearch from './components/ProductSearch'
 import ComboSearch from './components/ComboSearch'
 import SaleItemsList from './components/SaleItemsList'
@@ -22,9 +24,17 @@ export function ManualSales() {
     items,
     discountType,
     discountValue,
+    couponCode,
     paymentMethod,
     deliveryMethod,
     needsShipment,
+    shippingCost,
+    deliveryNote,
+    addresses,
+    addressId,
+    sameAsCustomer,
+    recipient,
+    saveRecipientAddress,
     users,
     allProducts,
     productsLoading,
@@ -33,6 +43,7 @@ export function ManualSales() {
     subtotal,
     discountAmount,
     deliveryCost,
+    cardSurcharge,
     total,
     orderNumber,
     customerError,
@@ -42,8 +53,16 @@ export function ManualSales() {
     setProductSearch,
     setDiscountType,
     setDiscountValue,
+    setCouponCode,
     setPaymentMethod,
     setDeliveryMethod,
+    setShippingCost,
+    setDeliveryNote,
+    setAddressId,
+    setSameAsCustomer,
+    setRecipientField,
+    fillRecipientFromAddress,
+    setSaveRecipientAddress,
     addItem,
     updateItemQuantity,
     removeItem,
@@ -103,6 +122,28 @@ export function ManualSales() {
             customer={customer}
             onCustomerChange={setCustomerField}
             requiresAddress={needsShipment}
+          />
+
+          {clientMode === 'existing' && client && sameAsCustomer && (
+            <ClientAddressSelector
+              clientId={client.id}
+              addresses={addresses}
+              selectedId={addressId}
+              onSelect={setAddressId}
+            />
+          )}
+
+          <RecipientSection
+            sameAsCustomer={sameAsCustomer}
+            onSameChange={setSameAsCustomer}
+            recipient={recipient}
+            onChange={setRecipientField}
+            requiresAddress={needsShipment}
+            savedAddresses={clientMode === 'existing' ? addresses : []}
+            onPickSaved={fillRecipientFromAddress}
+            canSaveToCustomer={clientMode === 'existing' && !!client}
+            saveToCustomer={saveRecipientAddress}
+            onSaveToCustomerChange={setSaveRecipientAddress}
           />
 
           <div className="rounded-xl border border-border bg-surface p-4 sm:p-5">
@@ -173,6 +214,8 @@ export function ManualSales() {
               discountValue={discountValue}
               onTypeChange={setDiscountType}
               onValueChange={setDiscountValue}
+              couponCode={couponCode}
+              onCouponChange={setCouponCode}
             />
 
             {hasCombo && (
@@ -192,6 +235,10 @@ export function ManualSales() {
             <DeliveryMethodSelector
               selected={deliveryMethod}
               onChange={setDeliveryMethod}
+              shippingCost={shippingCost}
+              onShippingCostChange={setShippingCost}
+              deliveryNote={deliveryNote}
+              onDeliveryNoteChange={setDeliveryNote}
             />
           </div>
 
@@ -199,6 +246,7 @@ export function ManualSales() {
             subtotal={subtotal}
             discountAmount={discountAmount}
             deliveryCost={deliveryCost}
+            cardSurcharge={cardSurcharge}
             total={total}
             itemCount={items.reduce((sum, i) => sum + i.quantity, 0)}
             isSubmitting={createMutation.isPending}

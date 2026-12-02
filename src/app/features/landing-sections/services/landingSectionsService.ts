@@ -54,6 +54,18 @@ export const landingSectionsService = {
     return data
   },
 
+  /** Sube una imagen (mosaico o foto del look) y devuelve su URL pública. */
+  uploadImage: async (file: File): Promise<string> => {
+    const form = new FormData()
+    form.append('file', file)
+    const { data } = await axiosInstance.post<any>(
+      `${API_ENDPOINTS.LANDING_SECTIONS}/upload-image`,
+      form,
+      { headers: { 'Content-Type': 'multipart/form-data' } },
+    )
+    return data?.data?.url ?? data?.url
+  },
+
   delete: async (id: number): Promise<void> => {
     await axiosInstance.delete(`${API_ENDPOINTS.LANDING_SECTION}/${id}`)
   },

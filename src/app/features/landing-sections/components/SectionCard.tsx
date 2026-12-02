@@ -1,5 +1,5 @@
 import { Card, CardBody, CardHeader, Button, Chip } from '@heroui/react'
-import type { LandingSection } from '../types'
+import { SECTION_TYPE_LABELS, type LandingSection } from '../types'
 
 interface SectionCardProps {
   section: LandingSection
@@ -33,15 +33,28 @@ export function SectionCard({
           <p className="text-sm text-text-muted">
             {section.placement === 'cart'
               ? `Carrito · recomendados (orden ${section.order})`
-              : section.order <= 1
-                ? 'Landing · arriba de testimonios'
-                : 'Landing · debajo de testimonios'}
+              : `Landing · ${SECTION_TYPE_LABELS[section.type ?? 'products']} · orden ${section.order}`}
           </p>
         </div>
       </CardHeader>
 
       <CardBody className="px-4 pb-4">
-        <div className="mb-3">
+        {section.type === 'categories' && (
+          <div className="mb-3 flex flex-wrap gap-2">
+            {(section.items ?? []).map((it, i) => (
+              <div key={i} className="flex items-center gap-2 bg-bg-alt rounded-md px-2 py-1">
+                {it.imageUrl && (
+                  <img src={it.imageUrl} alt={it.label} className="w-6 h-6 object-cover rounded" />
+                )}
+                <span className="text-xs text-text truncate max-w-[120px]">{it.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {section.type === 'look' && section.imageUrl && (
+          <img src={section.imageUrl} alt="" className="mb-3 h-20 rounded-md object-cover" />
+        )}
+        <div className="mb-3" hidden={section.type === 'categories'}>
           <p className="text-sm text-text-muted mb-2">
             <span className="font-semibold text-accent">
               {section.products.length}
@@ -82,6 +95,7 @@ export function SectionCard({
             size="sm"
             color="primary"
             variant="flat"
+            className={section.type === 'categories' ? 'hidden' : undefined}
             onPress={() => onManageProducts(section)}
           >
             Gestionar Productos

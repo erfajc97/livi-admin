@@ -16,7 +16,11 @@ import type {
   CreateLandingSectionDto,
   UpdateLandingSectionDto,
   SectionPlacement,
+  SectionType,
+  SectionItem,
 } from '../types'
+import { SECTION_TYPE_LABELS } from '../types'
+import { landingSectionsService } from '../services/landingSectionsService'
 
 interface SectionFormModalProps {
   isOpen: boolean
@@ -42,6 +46,25 @@ export function SectionFormModal({
   const [order, setOrder] = useState('1')
   const [placement, setPlacement] = useState<SectionPlacement>('home')
   const [isActive, setIsActive] = useState(true)
+  const [type, setType] = useState<SectionType>('products')
+  const [body, setBody] = useState('')
+  const [imageUrl, setImageUrl] = useState('')
+  const [items, setItems] = useState<SectionItem[]>([])
+  const [uploading, setUploading] = useState(false)
+
+  const upload = async (file: File | undefined, apply: (url: string) => void) => {
+    if (!file) return
+    setUploading(true)
+    try {
+      apply(await landingSectionsService.uploadImage(file))
+    } catch {
+      alert('No se pudo subir la imagen (JPG, PNG o WebP de hasta 8 MB).')
+    } finally {
+      setUploading(false)
+    }
+  }
+  const patchItem = (i: number, patch: Partial<SectionItem>) =>
+    setItems((list) => list.map((it, idx) => (idx === i ? { ...it, ...patch } : it)))
 
   // Home bloqueado solo al crear una sección nueva (al editar se respeta la actual).
   const homeDisabled = homeFull && !section
@@ -54,6 +77,10 @@ export function SectionFormModal({
         (section.placement as SectionPlacement | undefined) ?? 'home',
       )
       setIsActive(section.isActive)
+      setType(section.type ?? 'products')
+      setBody(section.body ?? '')
+      setImageUrl(section.imageUrl ?? '')
+      setItems(section.items ?? [])
     } else {
       setTitle('')
       setOrder('1')
@@ -61,6 +88,10 @@ export function SectionFormModal({
       // nueva es de home (el hueco se valida con homeDisabled).
       setPlacement('home')
       setIsActive(true)
+      setType('products')
+      setBody('')
+      setImageUrl('')
+      setItems([])
     }
   }, [section, homeDisabled])
 
@@ -70,12 +101,16 @@ export function SectionFormModal({
       order: parseInt(order, 10) || 1,
       placement,
       isActive,
+      type,
+      body: type === 'look' ? body : null,
+      imageUrl: type === 'look' ? imageUrl || null : null,
+      items: type === 'categories' ? items.filter((i) => i.label.trim() && i.imageUrl) : [],
     }
     await onSubmit(dto)
   }
 
   return (
-    <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="md">
+    <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="lg" scrollBehavior="inside">
       <ModalContent>
         {(onClose) => (
           <>
@@ -98,6 +133,25 @@ export function SectionFormModal({
                     inputWrapper: 'border-border',
                   }}
                 />
+
+                <Select
+                  label="Tipo de sección"
+                  selectedKeys={[type]}
+                  onSelectionChange={(keys) => {
+                    const val = Array.from(keys)[0] as SectionType | undefined
+                    if (val) setType(val)
+                  }}
+                  isRequired
+                  classNames={{
+                    label: 'text-sm font-medium text-text',
+                    value: 'text-sm text-text',
+                    trigger: 'border-border',
+                  }}
+                >
+                  {(Object.keys(SECTION_TYPE_LABELS) as SectionType[]).map((k) => (
+                    <SelectItem key={k}>{SECTION_TYPE_LABELS[k]}</SelectItem>
+                  ))}
+                </Select>
 
                 <Select
                   label="Dónde se muestra"
@@ -132,37 +186,97 @@ export function SectionFormModal({
                   ) : null}
                 </Select>
 
-                {placement === 'home' ? (
-                  <Select
-                    label="Posición en la landing"
-                    selectedKeys={[order]}
-                    onSelectionChange={(keys) => {
-                      const val = Array.from(keys)[0] as string
-                      if (val) setOrder(val)
-                    }}
-                    isRequired
-                    classNames={{
-                      label: 'text-sm font-medium text-text',
-                      value: 'text-sm text-text',
-                      trigger: 'border-border',
-                    }}
-                  >
-                    <SelectItem key="1">Arriba de testimonios</SelectItem>
-                    <SelectItem key="2">Debajo de testimonios</SelectItem>
-                  </Select>
-                ) : (
-                  <Input
-                    type="number"
-                    min={1}
-                    label="Orden dentro del carrito"
-                    value={order}
-                    onValueChange={setOrder}
-                    classNames={{
-                      label: 'text-sm font-medium text-text',
-                      input: 'text-sm text-text',
-                      inputWrapper: 'border-border',
-                    }}
-                  />
+                <Input
+                  type="number"
+                  min={1}
+                  label="Orden (menor = más arriba)"
+                  value={order}
+                  onValueChange={setOrder}
+                  classNames={{
+                    label: 'text-sm font-medium text-text',
+                    input: 'text-sm text-text',
+                    inputWrapper: 'border-border',
+                  }}
+                />
+
+                {type === 'look' && (
+                  <>
+                    <div className="flex flex-col gap-2">
+                      <span className="text-sm font-medium text-text">Imagen principal</span>
+                      {imageUrl && (
+                        <img src={imageUrl} alt="" className="h-28 w-full rounded-md object-cover" />
+                      )}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploading}
+                        onChange={(e) => upload(e.target.files?.[0], setImageUrl)}
+                        className="text-sm"
+                      />
+                    </div>
+                    <textarea
+                      value={body}
+                      onChange={(e) => setBody(e.target.value)}
+                      placeholder="Texto descriptivo (opcional)"
+                      rows={3}
+                      className="rounded-lg border border-border p-3 text-sm text-text"
+                    />
+                    <p className="text-xs text-text-muted">
+                      Los productos se eligen con “Gestionar productos” (hasta 4).
+                    </p>
+                  </>
+                )}
+
+                {type === 'categories' && (
+                  <div className="flex flex-col gap-3">
+                    <span className="text-sm font-medium text-text">Mosaicos</span>
+                    {items.map((it, i) => (
+                      <div key={i} className="flex flex-col gap-2 rounded-lg border border-border p-3">
+                        <div className="flex gap-2">
+                          <Input
+                            size="sm"
+                            label="Nombre"
+                            value={it.label}
+                            onValueChange={(v) => patchItem(i, { label: v })}
+                          />
+                          <Input
+                            size="sm"
+                            label="Enlace"
+                            placeholder="/catalogo/panaleras"
+                            value={it.href ?? ''}
+                            onValueChange={(v) => patchItem(i, { href: v })}
+                          />
+                        </div>
+                        {it.imageUrl && (
+                          <img src={it.imageUrl} alt="" className="h-20 w-full rounded-md object-cover" />
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploading}
+                          onChange={(e) =>
+                            upload(e.target.files?.[0], (url) => patchItem(i, { imageUrl: url }))
+                          }
+                          className="text-sm"
+                        />
+                        <Button
+                          size="sm"
+                          color="danger"
+                          variant="light"
+                          onPress={() => setItems((l) => l.filter((_, idx) => idx !== i))}
+                        >
+                          Quitar
+                        </Button>
+                      </div>
+                    ))}
+                    <Button
+                      size="sm"
+                      variant="flat"
+                      onPress={() => setItems((l) => [...l, { label: '', imageUrl: '', href: '' }])}
+                    >
+                      + Agregar mosaico
+                    </Button>
+                  </div>
                 )}
 
                 <div className="flex items-center gap-2">

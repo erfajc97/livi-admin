@@ -63,6 +63,11 @@ export default function CategoryCard({
               >
                 {category.isActive ? 'Activa' : 'Inactiva'}
               </Chip>
+              {category.isFeatured && (
+                <Chip size="sm" color="warning" variant="flat">
+                  ★ Estrella
+                </Chip>
+              )}
             </div>
             {category.description && (
               <p className="mt-1 line-clamp-2 text-sm text-text-muted">

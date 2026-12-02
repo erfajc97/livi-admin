@@ -92,6 +92,20 @@ export default function CategoryForm({
 
       <div className="flex items-center justify-between">
         <div>
+          <p className="text-sm font-medium text-text">★ Categoría estrella</p>
+          <p className="text-xs text-text-muted">
+            Aparece en el menú y en los filtros de la tienda. Si no marcas ninguna, se muestran Pañaleras y Mochilas.
+          </p>
+        </div>
+        <Switch
+          isSelected={formData.isFeatured}
+          onValueChange={(v) => onInputChange('isFeatured', v)}
+          color="warning"
+        />
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div>
           <p className="text-sm font-medium text-text">Categoría activa</p>
           <p className="text-xs text-text-muted">Visible en el catálogo</p>
         </div>

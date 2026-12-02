@@ -58,6 +58,36 @@ export interface ManualSaleCustomerForm {
   address: string
 }
 
+/** Quién recibe el paquete cuando no es el comprador. */
+export interface ManualSaleRecipientForm {
+  firstName: string
+  lastName: string
+  phone: string
+  cedula: string
+  province: string
+  city: string
+  address: string
+  reference: string
+}
+
+/** Dirección guardada del cliente (perfil web). */
+export interface ManualSaleAddress {
+  id: number
+  alias: string
+  provincia: string
+  ciudad: string
+  direccion: string
+  referencia?: string | null
+  telefono: string
+  /** Nombre de quien recibe en esa dirección, si no es el dueño de la cuenta. */
+  recipientName?: string | null
+  isDefault: boolean
+}
+
+export type NewAddressInput = Omit<ManualSaleAddress, 'id' | 'isDefault'> & {
+  isDefault?: boolean
+}
+
 export type ClientMode = 'existing' | 'new'
 
 /* ── Payload enviado al backend ──────────────────────── */
@@ -74,14 +104,32 @@ export interface ManualSalePayload {
     province?: string
     address?: string
   }
+  addressId?: number
+  shippingCost?: number
+  deliveryNote?: string
   items: Array<{
     productId?: number
     productVariationId?: number
     quantity: number
+    /** Líneas de combo: precio unitario con el descuento del combo repartido. */
+    priceOverride?: number
   }>
   paymentMethod?: PaymentMethod
   deliveryMethod?: DeliveryMethod
+  /** Quién recibe, si no es el comprador. Sin esto recibe el cliente. */
+  recipient?: {
+    firstName: string
+    lastName: string
+    phone: string
+    cedula?: string
+    province?: string
+    city?: string
+    address?: string
+    reference?: string
+    saveToCustomer?: boolean
+  }
   discountAmount?: number
+  couponCode?: string
   notes?: string
 }
 
